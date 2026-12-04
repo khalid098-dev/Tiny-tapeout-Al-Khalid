@@ -1,31 +1,24 @@
 # Tiny Tapeout project information
 project:
-  title:        "My Tiny Tapeout Project"      
-  author:       "Md.AL Khalid"      
-  discord:      ""      # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
-  description:  "Tiny Tapeout Project for IEEE RFIC"      # One line description of what your project does
-  language:     "Verilog" # other examples include SystemVerilog, Amaranth, VHDL, etc
-  clock_hz:     0       # Clock frequency in Hz (or 0 if not applicable)
+  title:        "UART-Controlled PWM Generator"
+  author:       "Md.AL Khalid"
+  discord:      ""
+  description:  "8N1 UART command interface that sets, reads back and outputs an 8-bit PWM duty cycle"
+  language:     "Verilog"
+  clock_hz:     10000000   # 10 MHz (baud select 00 = 115200 baud)
 
-  # How many tiles your design occupies? A single tile is about 340x160 uM.
-  tiles: "1x1"          # Valid values: 1x1, 1x2, 2x2, 3x2, 4x2, 3x4 or 4x4
+  tiles: "1x1"
 
-  # Your top module name must start with "tt_um_". Make it unique by including your github username:
-  top_module:  "tt_um_example"
+  top_module:  "tt_um_alkhalid_uart_pwm"
 
-  # List your project's source files here.
-  # Source files must be in ./src and you must list each source file separately, one per line.
-  # Don't forget to also update `PROJECT_SOURCES` in test/Makefile.
   source_files:
     - "project.v"
 
-# The pinout of your project. Leave unused pins blank. DO NOT delete or add any pins.
-# This section is for the datasheet/website. Use descriptive names (e.g., RX, TX, MOSI, SCL, SEG_A, etc.).
 pinout:
   # Inputs
-  ui[0]: "in0"
-  ui[1]: "in1"
-  ui[2]: ""
+  ui[0]: "RX (UART in, idle high)"
+  ui[1]: "BAUD_SEL0"
+  ui[2]: "BAUD_SEL1"
   ui[3]: ""
   ui[4]: ""
   ui[5]: ""
@@ -33,16 +26,16 @@ pinout:
   ui[7]: ""
 
   # Outputs
-  uo[0]: "out0"
-  uo[1]: "out1"
-  uo[2]: ""
-  uo[3]: ""
-  uo[4]: ""
+  uo[0]: "TX (UART out, idle high)"
+  uo[1]: "PWM"
+  uo[2]: "FRAME_ERR (sticky)"
+  uo[3]: "RX_BUSY"
+  uo[4]: "TX_BUSY"
   uo[5]: ""
   uo[6]: ""
   uo[7]: ""
 
-  # Bidirectional pins
+  # Bidirectional pins (unused, all inputs)
   uio[0]: ""
   uio[1]: ""
   uio[2]: ""
