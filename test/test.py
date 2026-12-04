@@ -12,13 +12,22 @@ BIT = 87          # clocks per bit for baud select 00
 TX, PWM, FERR, RXB, TXB = 0, 1, 2, 3, 4   # uo_out bit positions
 
 
+def resolved_int(signal, name="signal"):
+    """Convert a cocotb logic vector to int, failing clearly if X/Z is present."""
+    val = signal.value
+    if not val.is_resolvable:
+        raise AssertionError(f"{name} has unresolvable bits (X/Z): {val.binstr}")
+    return int(val)
+
+
 def uo(dut, bit):
-    return (int(dut.uo_out.value) >> bit) & 1
+    return (resolved_int(dut.uo_out, "uo_out") >> bit) & 1
 
 
-async def reset(dut, baudsel=0):
-    dut._log.info("reset")
-    cocotb.start_soon(Clock(dut.clk, 100, "ns").start())
+async def reset(dut, baudsel=0, start_clock=True):
+    dut._log.info(f"reset (baudsel={baudsel})")
+    if start_clock:
+        cocotb.start_soon(Clock(dut.clk, 100, "ns").start())
     dut.ena.value = 1
     dut.ui_in.value = 0x01 | (baudsel << 1)   # RX idle high
     dut.uio_in.value = 0
@@ -71,7 +80,8 @@ async def test_reset_state(dut):
     assert uo(dut, PWM) == 0, "PWM must be low after reset"
     assert uo(dut, FERR) == 0
     assert uo(dut, RXB) == 0 and uo(dut, TXB) == 0
-    assert int(dut.uio_oe.value) == 0 and int(dut.uio_out.value) == 0
+    assert resolved_int(dut.uio_oe, "uio_oe") == 0
+    assert resolved_int(dut.uio_out, "uio_out") == 0
 
 
 @cocotb.test()
