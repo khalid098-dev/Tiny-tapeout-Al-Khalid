@@ -1,47 +1,14 @@
-# Sample testbench for a Tiny Tapeout project
+# UART-Controlled PWM Generator (TTGF26c, GF180MCU)
 
-This is a sample testbench for a Tiny Tapeout project. It uses [cocotb](https://docs.cocotb.org/en/stable/) to drive the DUT and check the outputs.
-See below to get started or for more information, check the [website](https://tinytapeout.com/hdl/testing/).
+IEEE RF IC Design Series tape-out submission by Md. Al Khalid.
 
-## Setting up
+A small digital peripheral: an 8N1 UART command interface that sets, reads back
+and outputs an 8-bit PWM duty cycle.
 
-1. Edit [Makefile](Makefile) and modify `PROJECT_SOURCES` to point to your Verilog files.
-2. Edit [tb.v](tb.v) and replace `tt_um_example` with your module name.
+- Top module: `tt_um_alkhalid_uart_pwm` (1x1 tile, 10 MHz)
+- Commands: `D`+duty (set), `R` (read), `P` (ping -> `K`), `C` (clear error), other -> `?`
+- Pins: RX = ui[0], baud select = ui[2:1], TX = uo[0], PWM = uo[1], frame error = uo[2]
+- Full datasheet, pin map and hardware test plan: [docs/info.md](docs/info.md)
+- Tests: `cd test && make` (cocotb + Icarus Verilog)
 
-## How to run
-
-To run the RTL simulation:
-
-```sh
-make -B
-```
-
-To run gatelevel simulation, first harden your project and copy `../runs/wokwi/results/final/verilog/gl/{your_module_name}.v` to `gate_level_netlist.v`.
-
-Then run:
-
-```sh
-make -B GATES=yes
-```
-
-If you wish to save the waveform in VCD format instead of FST format, edit tb.v to use `$dumpfile("tb.vcd");` and then run:
-
-```sh
-make -B FST=
-```
-
-This will generate `tb.vcd` instead of `tb.fst`.
-
-## How to view the waveform file
-
-Using GTKWave
-
-```sh
-gtkwave tb.fst tb.gtkw
-```
-
-Using Surfer
-
-```sh
-surfer tb.fst
-```
+Licensed under Apache-2.0.
